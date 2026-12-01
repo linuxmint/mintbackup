@@ -10,9 +10,12 @@ import threading
 import time
 
 import gi
+from gi.repository import GLib
+GLib.set_prgname("mintbackup")
+
 gi.require_version("Gtk", "3.0")
 gi.require_version("XApp", "1.0")
-from gi.repository import Gtk, GdkPixbuf, Gio, GLib, XApp
+from gi.repository import Gtk, GdkPixbuf, Gio, XApp
 
 import apt_pkg
 import aptkit.simpleclient
