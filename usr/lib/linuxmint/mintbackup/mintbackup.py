@@ -459,6 +459,11 @@ class MintBackup:
             # Remove excluded dirs in the home directory
             dirs[:] = [d for d in dirs if (not os.path.join(top, d) in self.excluded_dirs)]
 
+            # Files recreate their parent directories on restore, but empty
+            # directories need their own archive entry.
+            if top != self.home_directory and not dirs and not files:
+                callback(top)
+
             for f in files:
                 if not self.operating:
                     break
@@ -665,15 +670,18 @@ class MintBackup:
                     continue
                 target = os.path.join(self.home_directory, member.name)
                 if member.isdir():
-                    if not os.path.exists(target):
+                    if not os.path.isdir(target):
                         try:
-                            os.mkdir(target)
+                            os.makedirs(target)
                             os.chown(target, member.uid, member.gid)
                             os.chmod(target, member.mode)
                             os.utime(target, (member.mtime, member.mtime))
                         except Exception as detail:
                             print(detail)
                             self.errors.append([target, str(detail)])
+                            continue
+                    self.restored_files += 1
+                    GLib.idle_add(self.set_restore_progress, member.name)
                 if member.isreg():
                     dir = os.path.split(target)
                     if not os.path.exists(dir[0]):
