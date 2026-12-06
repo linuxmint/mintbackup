@@ -1064,22 +1064,37 @@
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <child>
-                      <object class="GtkScrolledWindow" id="scrolledwindow2">
+                      <object class="GtkOverlay" id="overlay_packages">
                         <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="hexpand">True</property>
-                        <property name="vexpand">True</property>
-                        <property name="shadow-type">out</property>
-                        <property name="min-content-width">400</property>
-                        <property name="min-content-height">200</property>
+                        <property name="can-focus">False</property>
                         <child>
-                          <object class="GtkTreeView" id="treeview_packages">
+                          <object class="GtkScrolledWindow" id="scrolledwindow2">
                             <property name="visible">True</property>
                             <property name="can-focus">True</property>
-                            <property name="headers-visible">False</property>
-                            <child internal-child="selection">
-                              <object class="GtkTreeSelection"/>
+                            <property name="hexpand">True</property>
+                            <property name="vexpand">True</property>
+                            <property name="shadow-type">out</property>
+                            <property name="min-content-width">400</property>
+                            <property name="min-content-height">200</property>
+                            <child>
+                              <object class="GtkTreeView" id="treeview_packages">
+                                <property name="visible">True</property>
+                                <property name="can-focus">True</property>
+                                <property name="headers-visible">False</property>
+                                <child internal-child="selection">
+                                  <object class="GtkTreeSelection"/>
+                                </child>
+                              </object>
                             </child>
+                          </object>
+                        </child>
+                        <child type="overlay">
+                          <object class="GtkSpinner" id="spinner_packages">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                            <property name="can-focus">False</property>
+                            <property name="halign">center</property>
+                            <property name="valign">center</property>
                           </object>
                         </child>
                       </object>

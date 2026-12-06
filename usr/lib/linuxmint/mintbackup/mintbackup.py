@@ -6,6 +6,7 @@ import os
 import stat
 import sys
 import tarfile
+import tempfile
 import threading
 import time
 
@@ -729,10 +730,28 @@ class MintBackup:
         self.builder.get_object("button_forward").show()
         self.notebook.set_current_page(TAB_PKG_BACKUP_1)
 
+        cache_file = tempfile.NamedTemporaryFile(prefix="mintbackup-pkgcache-")
+        pkgcache = PkgCache("a", cache_path=cache_file.name, have_flatpak=False)
+
+        spinner = self.builder.get_object("spinner_packages")
+
+        def on_cache_ready():
+            cache_file.close()
+            spinner.stop()
+            spinner.hide()
+            self.backup_pkg_populate(pkgcache)
+
+        spinner.show()
+        spinner.start()
+
+        self.builder.get_object("treeview_packages").set_model(Gtk.ListStore(bool, str, str))
+        self.builder.get_object("button_forward").set_sensitive(False)
+        pkgcache.force_new_cache_async(on_cache_ready)
+
+    def backup_pkg_populate(self, pkgcache):
         model = Gtk.ListStore(bool, str, str)
         model.set_sort_column_id(1, Gtk.SortType.ASCENDING)
 
-        pkgcache = PkgCache(None)
         installed_packages = pkgcache.get_manually_installed_packages()
         if not installed_packages:
             settings = Gio.Settings("com.linuxmint.install")
@@ -761,6 +780,8 @@ class MintBackup:
             except Exception as e:
                 print(e)
         self.builder.get_object("treeview_packages").set_model(model)
+        if self.notebook.get_current_page() == TAB_PKG_BACKUP_1:
+            self.builder.get_object("button_forward").set_sensitive(True)
 
     def toggled_cb(self, ren, path, treeview):
         model = treeview.get_model()
